@@ -45,7 +45,6 @@ const methods: Method[] = [
 ];
 
 const KES_RATE = 129;
-const BONUS_MIN = 350;
 const POINTS_PER_USD = 100;
 
 const tabs = ["All methods", "Cards", "Mobile", "Crypto", "Wallet", "Wire Transfer", "Payment Agent"] as const;
@@ -123,7 +122,7 @@ function DepositModal({ m, onClose }: { m: Method; onClose: () => void }) {
         {mpesaStarted ? <MpesaFlow amount={n * KES_RATE} phone={extra} onClose={close} onVerification={() => { setStage("pending"); logState("pending_verification"); }} /> : done ? (
           <div className="py-6 text-center">
             <p className="font-semibold">Deposit request submitted</p>
-            <p className="mt-2 text-sm text-muted-foreground">{m.points ? `${raw.toLocaleString()} points ($${n.toLocaleString()})` : `${n} ${m.currency}`} via {m.name}{m.cat === "Mobile" ? ` (KSh ${(n * KES_RATE).toLocaleString()})` : ""}. {n >= BONUS_MIN ? `$${(n * 2).toLocaleString()} will be credited to your Personal Wallet.` : ""} Processing time: {m.time}.</p>
+            <p className="mt-2 text-sm text-muted-foreground">{m.points ? `${raw.toLocaleString()} points ($${n.toLocaleString()})` : `${n} ${m.currency}`} via {m.name}{m.cat === "Mobile" ? ` (KSh ${(n * KES_RATE).toLocaleString()})` : ""}. Processing time: {m.time}.</p>
             <button onClick={onClose} className="mt-6 rounded bg-primary px-5 py-2 text-sm text-primary-foreground">Done</button>
           </div>
         ) : (
@@ -155,11 +154,6 @@ function DepositModal({ m, onClose }: { m: Method; onClose: () => void }) {
             {m.points && raw > 0 && (
               <p className="rounded bg-muted px-3 py-2 text-xs">Worth <span className="font-semibold">${n.toLocaleString()}</span> <span className="text-muted-foreground">({POINTS_PER_USD} points = $1)</span></p>
             )}
-            {valid && (n >= BONUS_MIN ? (
-              <p className="rounded border border-border px-3 py-2 text-xs">Cashback bonus unlocked! You'll receive <span className="font-semibold">${(n * 2).toLocaleString()}</span> in your Personal Wallet.</p>
-            ) : (
-              <p className="text-xs text-muted-foreground">Deposit ${BONUS_MIN} or more to double it — e.g. $350 becomes $700 in your Personal Wallet.</p>
-            ))}
             {amount && !valid && <p className="text-xs text-destructive">Amount must be between {m.min} and {m.max}.</p>}
             <Button type="submit" disabled={!valid || !extra.trim() || (!!m.points && (!joined || !code.trim()))} className="w-full">Continue</Button>
           </form>
